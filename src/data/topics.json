@@ -1,0 +1,70 @@
+[
+  {
+    "id": "arrays",
+    "title": "Arrays",
+    "subtitle": "Linear search, sorting, slicing",
+    "difficulty": "Beginner",
+    "progress": 68,
+    "overview": "Arrays store ordered values and are the foundation for many algorithms.",
+    "explanation": "Because arrays offer fast indexing and predictable memory layout, they are often the first data structure to master.",
+    "steps": [
+      "Understand indexing and traversal.",
+      "Practice two-pointer techniques.",
+      "Recognize when arrays are optimal for a problem."
+    ],
+    "problems": [
+      "Two Sum",
+      "Move Zeroes",
+      "Best Time to Buy and Sell Stock"
+    ],
+    "notes": [
+      "Arrays are zero-indexed in most languages.",
+      "Sorting can simplify many problems."
+    ]
+  },
+  {
+    "id": "linked-list",
+    "title": "Linked List",
+    "subtitle": "Traversal, insertion, deletion",
+    "difficulty": "Intermediate",
+    "progress": 42,
+    "overview": "Linked lists connect nodes dynamically and help with insertion-heavy workflows.",
+    "explanation": "They trade random access for efficient inserts and deletes in the middle of a sequence.",
+    "steps": [
+      "Learn node structure.",
+      "Practice pointer manipulation.",
+      "Distinguish singly vs doubly linked lists."
+    ],
+    "problems": [
+      "Reverse Linked List",
+      "Merge Two Lists",
+      "Add Two Numbers"
+    ],
+    "notes": [
+      "Track both head and previous pointers.",
+      "Be careful with null references."
+    ]
+  },
+  {
+    "id": "stacks",
+    "title": "Stacks",
+    "subtitle": "Push, pop, validation",
+    "difficulty": "Beginner",
+    "progress": 57,
+    "overview": "Stacks follow LIFO behavior and are useful for parsing and backtracking.",
+    "explanation": "They support reversible operations and are a natural fit for undo-style flows.",
+    "steps": [
+      "Practice push/pop operations.",
+      "Use stacks for balanced parentheses.",
+      "Recognize nesting patterns."
+    ],
+    "problems": [
+      "Valid Parentheses",
+      "Min Stack",
+      "Daily Temperatures"
+    ],
+    "notes": [
+      "Use a stack when the most recent item matters first."
+    ]
+  }
+]

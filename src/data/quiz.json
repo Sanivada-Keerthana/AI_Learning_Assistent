@@ -1,0 +1,112 @@
+[
+  {
+    "id": 1,
+    "question": "What is the time complexity of Binary Search?",
+    "options": [
+      "O(n)",
+      "O(log n)",
+      "O(n log n)",
+      "O(1)"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 2,
+    "question": "Which condition must be true before applying Binary Search?",
+    "options": [
+      "Array should be sorted",
+      "Array should have unique elements",
+      "Array should be circular",
+      "Array should contain only integers"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 3,
+    "question": "Which data structure follows the LIFO principle?",
+    "options": [
+      "Queue",
+      "Linked List",
+      "Stack",
+      "Tree"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 4,
+    "question": "What is the average time complexity of HashMap lookup?",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 5,
+    "question": "Which technique is commonly used to solve the Two Sum problem in O(n) time?",
+    "options": [
+      "Dynamic Programming",
+      "Hash Map",
+      "Binary Search",
+      "Recursion"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 6,
+    "question": "Which traversal visits the root node before its children?",
+    "options": [
+      "Inorder",
+      "Postorder",
+      "Preorder",
+      "Level Order"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 7,
+    "question": "Which data structure is typically used to implement BFS?",
+    "options": [
+      "Stack",
+      "Queue",
+      "Heap",
+      "Trie"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 8,
+    "question": "Which algorithm is commonly used to find the shortest path in an unweighted graph?",
+    "options": [
+      "DFS",
+      "BFS",
+      "Dijkstra",
+      "Floyd-Warshall"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 9,
+    "question": "What is the worst-case time complexity of Linear Search?",
+    "options": [
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(1)"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 10,
+    "question": "Which sorting algorithm has an average time complexity of O(n log n)?",
+    "options": [
+      "Bubble Sort",
+      "Insertion Sort",
+      "Merge Sort",
+      "Selection Sort"
+    ],
+    "answer": 2
+  }
+]

@@ -1,0 +1,105 @@
+{
+  "problems": [
+    {
+      "id": "binary-search",
+      "title": "Binary Search",
+      "difficulty": "Easy",
+      "source": "LeetCode 704",
+      "description": "Find the target index in a sorted array using binary search.",
+      "observations": [
+        "The input is sorted.",
+        "The search space shrinks by half each step."
+      ],
+      "thinkingProcess": [
+        "Set left and right pointers.",
+        "Inspect the midpoint.",
+        "Move toward the relevant half."
+      ],
+      "bruteForce": "Scan the full list until the target is found.",
+      "optimalSolution": "Use a while loop with midpoint comparison.",
+      "algorithm": "Compute mid = left + (right - left) / 2 and narrow the range.",
+      "dryRun": [
+        "Start with left=0 and right=n-1.",
+        "Compare mid to target.",
+        "Continue until found or exhausted."
+      ],
+      "complexity": "O(log n) time, O(1) space",
+      "interviewTips": [
+        "Mention why sorting matters.",
+        "Be ready to discuss edge cases."
+      ],
+      "relatedProblems": [
+        "Search Insert Position",
+        "Find Peak Element"
+      ]
+    },
+    {
+      "id": "two-sum",
+      "title": "Two Sum",
+      "difficulty": "Easy",
+      "source": "LeetCode 1",
+      "description": "Find two numbers that add up to the target.",
+      "observations": [
+        "A hash map can store complements.",
+        "We need indices, not values only."
+      ],
+      "thinkingProcess": [
+        "Track seen values.",
+        "Check if complement exists.",
+        "Return the pair of indices."
+      ],
+      "bruteForce": "Compare every pair of values.",
+      "optimalSolution": "Use a hash map for O(n) time.",
+      "algorithm": "For each value, look up target - current in the map.",
+      "dryRun": [
+        "Start with an empty map.",
+        "Insert the first number.",
+        "Continue until a complement is found."
+      ],
+      "complexity": "O(n) time, O(n) space",
+      "interviewTips": [
+        "Discuss trade-offs between map and sort.",
+        "Be careful with duplicates."
+      ],
+      "relatedProblems": [
+        "Three Sum",
+        "Contains Duplicate"
+      ]
+    }
+  ],
+  "mockQuiz": [
+    {
+      "id": 1,
+      "question": "What is the time complexity of binary search?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n log n)"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 2,
+      "question": "Binary search only works on which type of arrays?",
+      "options": [
+        "Unsorted arrays",
+        "Sorted arrays",
+        "Circular arrays",
+        "Sparse arrays"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 3,
+      "question": "Which data structure follows LIFO order?",
+      "options": [
+        "Queue",
+        "Heap",
+        "Stack",
+        "Tree"
+      ],
+      "answer": 2
+    }
+  ]
+}

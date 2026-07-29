@@ -1,0 +1,38 @@
+{
+  "overviewCards": [
+    {
+      "title": "Active streak",
+      "value": "7 days",
+      "description": "Keep the momentum going with daily practice."
+    },
+    {
+      "title": "Problems solved",
+      "value": "34",
+      "description": "Real coding problems completed this week."
+    },
+    {
+      "title": "Topics mastered",
+      "value": "6",
+      "description": "Core data structures and algorithms reviewed."
+    },
+    {
+      "title": "Next challenge",
+      "value": "Binary Search",
+      "description": "Start your next lesson and level up quickly."
+    }
+  ],
+  "continueLearning": {
+    "title": "Binary Search",
+    "summary": "Review the midpoint strategy and solve a dry run."
+  },
+  "recentActivity": [
+    "Completed 3 practice problems in Arrays",
+    "Reviewed the Binary Search cheat sheet",
+    "Started a new topic: Linked List"
+  ],
+  "recommendations": [
+    "View problems",
+    "Read notes",
+    "Check progress"
+  ]
+}
