@@ -1,5 +1,6 @@
-import progress from "../data/progress.json";
+import apiClient from "./apiClient";
 
 export const getProgress = async () => {
-  return progress;
+  const response = await apiClient.get("/progress");
+  return response.data;
 };

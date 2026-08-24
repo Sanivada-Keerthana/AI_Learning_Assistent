@@ -10,9 +10,9 @@ def test_problem_endpoints():
     assert problems_response.status_code == 200
     assert problems_response.json()[0]["title"]
 
-    problem_response = client.get("/problems/1")
+    problem_response = client.get("/problems/two-sum")
     assert problem_response.status_code == 200
-    assert problem_response.json()["id"] == "1"
+    assert problem_response.json()["id"] == "two-sum"
 
     search_response = client.get("/problems/search", params={"q": "sum"})
     assert search_response.status_code == 200

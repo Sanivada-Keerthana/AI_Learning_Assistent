@@ -8,9 +8,14 @@ class Topic(BaseModel):
 
     id: str
     title: str
+    slug: str
     difficulty: str
-    estimated_time: str
+    estimated_time: int
     description: str
     icon: str
     category: str
+    prerequisites: List[str] = []
     tags: List[str]
+    order: int
+    visualization_type: str | None = None
+

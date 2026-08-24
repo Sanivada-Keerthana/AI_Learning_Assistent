@@ -1,38 +1,86 @@
 import { useEffect, useState } from "react";
-import { getTopics } from "../services/topicService";
+import { getTopics, searchTopics, getTopicsByCategory, filterTopics } from "../services/topicService";
 
-export const useTopics = () => {
+export default function useTopics() {
   const [topics, setTopics] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    let isMounted = true;
+  const refreshTopics = async () => {
+    try {
+      setLoading(true);
 
-    const loadTopics = async () => {
-      try {
-        const data = await getTopics();
-        if (isMounted) {
-          setTopics(data);
-          setError(null);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(err);
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+      const data = await getTopics();
+
+      setTopics(data);
+      setError(null);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const search = async (keyword) => {
+    try {
+      setLoading(true);
+
+      if (!keyword.trim()) {
+        return await refreshTopics();
       }
-    };
 
-    loadTopics();
+      const data = await searchTopics(keyword);
 
-    return () => {
-      isMounted = false;
-    };
+      setTopics(data);
+      setError(null);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filterByCategory = async (category) => {
+    try {
+      setLoading(true);
+
+      const data = await getTopicsByCategory(category);
+
+      setTopics(data);
+      setError(null);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const applyFilters = async ({ search, category, difficulty } = {}) => {
+    try {
+      setLoading(true);
+
+      const data = await filterTopics({ search, category, difficulty });
+
+      setTopics(data);
+      setError(null);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    refreshTopics();
   }, []);
 
-  return { topics, loading, error };
-};
+  return {
+    topics,
+    loading,
+    error,
+    search,
+    refreshTopics,
+    filterByCategory,
+    applyFilters,
+  };
+}

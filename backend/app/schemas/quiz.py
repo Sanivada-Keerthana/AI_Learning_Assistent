@@ -24,6 +24,8 @@ class QuizQuestion(BaseModel):
 class QuizSubmissionRequest(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    quiz_id: str | None = None
+    topic_id: str | None = None
     answers: dict[str, str]
 
 
@@ -41,9 +43,13 @@ class QuizAttempt(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: str
-    user_email: str
+    user_id: str | None = None
+    user_email: str | None = None
+    quiz_id: str | None = None
+    topic_id: str | None = None
     score: int
     total: int
     percentage: float
     passed: bool
-    created_at: str
+    started_at: str
+    completed_at: str

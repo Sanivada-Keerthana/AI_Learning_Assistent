@@ -1,62 +1,62 @@
 from datetime import datetime, timezone
 from typing import Any
 
+from app.database.connection import get_db
+from app.services.content_repository import ContentRepository
+
 
 class QuizService:
     def __init__(self) -> None:
-        self._questions = [
-            {
-                "id": "q1",
-                "question": "What is 2 + 2?",
-                "options": [
-                    {"id": "a", "text": "3"},
-                    {"id": "b", "text": "4"},
-                    {"id": "c", "text": "5"},
-                    {"id": "d", "text": "6"},
-                ],
-                "correct_answer": "b",
-                "explanation": "Addition of two and two equals four.",
-                "difficulty": "Easy",
-            },
-            {
-                "id": "q2",
-                "question": "Which keyword defines a function in Python?",
-                "options": [
-                    {"id": "a", "text": "function"},
-                    {"id": "b", "text": "def"},
-                    {"id": "c", "text": "class"},
-                    {"id": "d", "text": "import"},
-                ],
-                "correct_answer": "b",
-                "explanation": "Python uses the def keyword to define functions.",
-                "difficulty": "Easy",
-            },
-        ]
-        self._history: list[dict[str, Any]] = []
+        self.repository = ContentRepository()
+        self._attempts: list[dict[str, Any]] = []
 
-    def generate_quiz(self) -> list[dict[str, Any]]:
-        return self._questions
+    async def get_quiz_for_topic(self, topic_id: str):
+        return await self.repository.get_quiz_by_topic(topic_id)
 
-    def submit_quiz(self, user_email: str, answers: dict[str, str]) -> dict[str, Any]:
+    async def submit_quiz(self, user_id: str, quiz_id: str, answers: dict[str, str]) -> dict[str, Any] | None:
+        quiz = await self.repository.get_quiz(quiz_id)
+        if not quiz:
+            return None
         score = 0
-        for question in self._questions:
-            if answers.get(question["id"]) == question["correct_answer"]:
+        questions = quiz.get("questions", [])
+        for question in questions:
+            correct = question.get("correct_answer")
+            provided = answers.get(question.get("id"))
+            if provided is not None and str(provided).strip() and str(provided).strip() == str(correct).strip():
                 score += 1
 
-        total = len(self._questions)
+        total = len(questions)
         percentage = round((score / total) * 100, 2) if total else 0.0
         passed = percentage >= 70
         attempt = {
-            "id": f"attempt-{len(self._history) + 1}",
-            "user_email": user_email,
+            "user_id": user_id,
+            "user_email": user_id,
+            "quiz_id": quiz_id,
+            "topic_id": quiz.get("topic_id"),
+            "answers": answers,
             "score": score,
             "total": total,
             "percentage": percentage,
             "passed": passed,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "started_at": datetime.now(timezone.utc).isoformat(),
+            "completed_at": datetime.now(timezone.utc).isoformat(),
         }
-        self._history.append(attempt)
+        try:
+            result = await get_db().quiz_attempts.insert_one(attempt)
+            attempt["id"] = str(result.inserted_id)
+        except RuntimeError:
+            self._attempts.append(attempt)
+            attempt["id"] = str(len(self._attempts))
         return attempt
 
-    def get_history(self, user_email: str) -> list[dict[str, Any]]:
-        return [attempt for attempt in self._history if attempt["user_email"] == user_email]
+    async def get_history(self, user_id: str) -> list[dict[str, Any]]:
+        try:
+            attempts = await get_db().quiz_attempts.find({"user_id": user_id}).sort("completed_at", -1).to_list(length=100)
+        except RuntimeError:
+            attempts = [attempt for attempt in self._attempts if attempt.get("user_id") == user_id]
+        for attempt in attempts:
+            if "_id" in attempt:
+                attempt["id"] = str(attempt.pop("_id"))
+            elif "id" not in attempt:
+                attempt["id"] = str(len(self._attempts))
+        return attempts

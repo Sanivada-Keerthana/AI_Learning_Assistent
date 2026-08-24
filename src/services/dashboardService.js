@@ -1,5 +1,9 @@
-import dashboard from "../data/dashboard.json";
+import apiClient from "./apiClient";
 
 export const getDashboard = async () => {
-    return dashboard;
+
+  const response =
+    await apiClient.get("/dashboard");
+
+  return response.data;
 };

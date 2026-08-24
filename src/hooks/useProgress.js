@@ -1,38 +1,34 @@
 import { useEffect, useState } from "react";
 import { getProgress } from "../services/progressService";
 
-export const useProgress = () => {
+export default function useProgress() {
   const [progress, setProgress] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const refreshProgress = async () => {
+    try {
+      setLoading(true);
+
+      const data = await getProgress();
+
+      setProgress(data);
+      setError(null);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    let isMounted = true;
-
-    const loadProgress = async () => {
-      try {
-        const data = await getProgress();
-        if (isMounted) {
-          setProgress(data);
-          setError(null);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(err);
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadProgress();
-
-    return () => {
-      isMounted = false;
-    };
+    refreshProgress();
   }, []);
 
-  return { progress, loading, error };
-};
+  return {
+    progress,
+    loading,
+    error,
+    refreshProgress,
+  };
+}

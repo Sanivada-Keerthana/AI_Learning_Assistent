@@ -1,3 +1,4 @@
+import inspect
 from datetime import datetime, timezone
 from typing import Any
 
@@ -14,9 +15,17 @@ class NotesService:
         user_email: str,
     ) -> list[dict[str, Any]]:
 
-        notes = await self.db.notes.find(
-            {"user_email": user_email}
-        ).to_list(length=None)
+        cursor = self.db.notes.find({"user_email": user_email})
+        if inspect.isawaitable(cursor):
+            cursor = await cursor
+        if hasattr(cursor, "to_list"):
+            notes = await cursor.to_list(length=None)
+        else:
+            notes = cursor
+            if hasattr(notes, "__aiter__"):
+                notes = [item async for item in notes]
+            else:
+                notes = list(notes)
 
         for note in notes:
             note.pop("_id", None)
@@ -67,9 +76,17 @@ class NotesService:
         if not existing:
             print("Searching all notes for this user...")
 
-            notes = await self.db.notes.find(
-                {"user_email": user_email}
-            ).to_list(length=None)
+            cursor = self.db.notes.find({"user_email": user_email})
+            if inspect.isawaitable(cursor):
+                cursor = await cursor
+            if hasattr(cursor, "to_list"):
+                notes = await cursor.to_list(length=None)
+            else:
+                notes = cursor
+                if hasattr(notes, "__aiter__"):
+                    notes = [item async for item in notes]
+                else:
+                    notes = list(notes)
 
             print(notes)
 

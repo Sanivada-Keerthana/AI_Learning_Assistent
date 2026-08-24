@@ -52,7 +52,7 @@ def test_quiz_flow(monkeypatch):
 
     submit_response = client.post(
         "/quiz/submit",
-        json={"answers": {"q1": "b", "q2": "b"}},
+        json={"answers": {"arrays-q1": "a", "arrays-q2": "d"}},
     )
     assert submit_response.status_code == 200
     assert submit_response.json()["score"] == 2

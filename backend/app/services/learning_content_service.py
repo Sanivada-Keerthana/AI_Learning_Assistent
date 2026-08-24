@@ -1,8 +1,9 @@
-from typing import Any
+from app.services.content_repository import ContentRepository
 
 
 class LearningContentService:
     def __init__(self) -> None:
+        self.repository = ContentRepository()
         self._content_by_topic = {
             "1": {
                 "definition": "Python is a high-level, interpreted programming language known for readability and simplicity.",
@@ -66,5 +67,5 @@ class LearningContentService:
             },
         }
 
-    def get_content(self, topic_id: str) -> dict[str, Any] | None:
-        return self._content_by_topic.get(topic_id)
+    async def get_content(self, topic_id: str):
+        return await self.repository.get_learning_content(topic_id)

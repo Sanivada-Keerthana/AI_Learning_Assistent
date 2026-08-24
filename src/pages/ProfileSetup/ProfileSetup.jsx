@@ -3,11 +3,13 @@ import { motion } from "framer-motion";
 import { LuEye, LuBookOpen, LuWrench, LuLayers } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 
+import { useAuth } from "../../context/AuthContext";
 import Stepper from "../../components/ui/Stepper";
 import Select from "../../components/ui/Select";
 import Chip from "../../components/ui/Chip";
 import OptionCard from "../../components/ui/OptionCard";
 import Button from "../../components/ui/Button";
+import { updateProfile, getProfile } from "../../services/profileService";
 
 const languageOptions = [
   {
@@ -89,6 +91,7 @@ const fadeUp = {
 
 export default function ProfileSetup() {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [language, setLanguage] = useState("");
 
@@ -99,6 +102,31 @@ export default function ProfileSetup() {
 
   const [selectedInterests, setSelectedInterests] =
     useState([]);
+
+  const [saving, setSaving] = useState(false);
+
+  const [saveError, setSaveError] = useState("");
+
+  const [loadingProfile, setLoadingProfile] = useState(true);
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const profile = await getProfile();
+        if (profile) {
+          setLanguage(profile.preferred_language || "");
+          setDifficulty(profile.difficulty || "");
+          setSelectedStyle(profile.learning_style || "visual");
+          setSelectedInterests(profile.interests || []);
+        }
+      } catch {
+        // ignore profile load errors
+      } finally {
+        setLoadingProfile(false);
+      }
+    };
+    loadProfile();
+  }, []);
 
   const toggleInterest = (interest) => {
     if (selectedInterests.includes(interest)) {
@@ -115,15 +143,27 @@ export default function ProfileSetup() {
     }
   };
 
-  const handleContinue = () => {
-    console.log({
-      language,
-      difficulty,
-      selectedStyle,
-      selectedInterests,
-    });
-
-    navigate("/dashboard");
+  const handleContinue = async () => {
+    setSaveError("");
+    try {
+      setSaving(true);
+      const profileData = {
+        name: user?.name || "",
+        preferred_language: language,
+        difficulty: difficulty,
+        learning_style: selectedStyle,
+        interests: selectedInterests,
+      };
+      await updateProfile(profileData);
+      navigate("/dashboard");
+    } catch (err) {
+      setSaveError(
+        err.response?.data?.detail ||
+        "Failed to save profile. Please try again."
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -165,7 +205,14 @@ export default function ProfileSetup() {
 
         </div>
 
-        {/* Language + Difficulty */}
+        {loadingProfile && (
+          <div className="flex justify-center py-8">
+            <Loader label="Loading your profile..." />
+          </div>
+        )}
+
+        {!loadingProfile && (
+        <>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
 
@@ -253,35 +300,44 @@ export default function ProfileSetup() {
           </div>
 
         </div>
-                {/* Navigation Buttons */}
+          {/* Error message */}
+          {saveError && (
+            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+              {saveError}
+            </div>
+          )}
 
-        <div className="mt-16 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          {/* Navigation Buttons */}
 
-          {/* Skip Button */}
+          <div className="mt-16 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
 
-          <Button
-            variant="secondary"
-            onClick={() => navigate("/dashboard")}
-            className="w-full md:w-44"
-          >
-            Skip for Now
-          </Button>
+            {/* Skip Button */}
 
-          {/* Continue Button */}
+            <Button
+              variant="secondary"
+              onClick={() => navigate("/dashboard")}
+              className="w-full md:w-44"
+            >
+              Skip for Now
+            </Button>
 
-          <Button
-            onClick={handleContinue}
-            className="w-full md:w-52"
-            disabled={
-              language === "" ||
-              difficulty === "" ||
-              selectedInterests.length === 0
-            }
-          >
-            Continue →
-          </Button>
+            {/* Continue Button */}
 
-        </div>
+            <Button
+              onClick={handleContinue}
+              className="w-full md:w-52"
+              loading={saving}
+              disabled={
+                saving ||
+                language === "" ||
+                difficulty === "" ||
+                selectedInterests.length === 0
+              }
+            >
+              Continue →
+            </Button>
+
+          </div>
 
         {/* Profile Preview */}
 
@@ -364,6 +420,9 @@ export default function ProfileSetup() {
 
           </div>
         </motion.div>
+
+        </>
+        )}
 
       </motion.div>
 

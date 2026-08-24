@@ -10,17 +10,18 @@ from app.core.security import (
     verify_password as verify_password_impl
 )
 
-from app.crud.user_crud import (
-    create_user,
-    get_user_by_email,
-    get_user_by_id
-)
+from app.database.connection import get_db
+from bson import ObjectId
 
 
 settings = get_settings()
 
 
 class AuthService:
+
+    @property
+    def db(self):
+        return get_db()
 
 
     def hash_password(self, password: str) -> str:
@@ -82,7 +83,7 @@ class AuthService:
         expire = (
             datetime.now(timezone.utc)
             +
-            timedelta(days=7)
+            timedelta(days=settings.refresh_token_expire_days)
         )
 
 
@@ -122,9 +123,8 @@ class AuthService:
     ):
 
 
-        existing_user = await get_user_by_email(
-            user_data["email"]
-        )
+        email = str(user_data["email"]).lower()
+        existing_user = await self.db.users.find_one({"email": email})
 
 
         if existing_user:
@@ -133,11 +133,9 @@ class AuthService:
             )
 
 
-        user_data["hashed_password"] = (
-            self.hash_password(
-                user_data.pop("password")
-            )
-        )
+        user_data = user_data.copy()
+        user_data["email"] = email
+        user_data["hashed_password"] = self.hash_password(user_data.pop("password"))
 
 
         user_data["created_at"] = (
@@ -150,9 +148,9 @@ class AuthService:
         )
 
 
-        return await create_user(
-            user_data
-        )
+        result = await self.db.users.insert_one(user_data)
+        user_data["_id"] = result.inserted_id
+        return user_data
 
 
 
@@ -163,9 +161,7 @@ class AuthService:
     ):
 
 
-        user = await get_user_by_email(
-            email
-        )
+        user = await self.db.users.find_one({"email": email.lower()})
 
 
         if not user:
@@ -188,6 +184,42 @@ class AuthService:
         user_id: str
     ):
 
-        return await get_user_by_id(
-            user_id
-        )
+        if ObjectId.is_valid(user_id):
+            user = await self.db.users.find_one({"_id": ObjectId(user_id)})
+            if user:
+                return user
+        return await self.db.users.find_one({"email": user_id.lower()})
+
+
+    def issue_tokens(self, user: dict[str, Any]) -> dict[str, str]:
+        user_id = user.get("_id")
+        subject = str(user_id) if isinstance(user_id, ObjectId) else user["email"]
+        return {
+            "access_token": self.create_access_token(subject),
+            "refresh_token": self.create_refresh_token(subject),
+            "token_type": "bearer",
+        }
+
+
+    async def refresh_tokens(self, refresh_token: str) -> dict[str, str]:
+        try:
+            payload = self.decode_token(refresh_token)
+        except Exception as error:
+            raise ValueError("Invalid or expired refresh token") from error
+        if payload.get("type") != "refresh" or await self.is_token_revoked(refresh_token):
+            raise ValueError("Invalid or expired refresh token")
+        user = await self.get_user(str(payload.get("sub", "")))
+        if not user:
+            raise ValueError("User not found")
+        return self.issue_tokens(user)
+
+
+    async def revoke_token(self, token: str) -> None:
+        if not await self.db.token_blacklist.find_one({"token": token}):
+            await self.db.token_blacklist.insert_one(
+                {"token": token, "revoked_at": datetime.now(timezone.utc).isoformat()}
+            )
+
+
+    async def is_token_revoked(self, token: str) -> bool:
+        return bool(await self.db.token_blacklist.find_one({"token": token}))

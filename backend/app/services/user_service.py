@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import Any
 
-from app.auth.security import hash_password
+from app.core.security import hash_password
 from app.database.connection import get_db
 
 

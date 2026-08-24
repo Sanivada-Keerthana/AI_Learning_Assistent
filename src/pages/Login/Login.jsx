@@ -6,27 +6,56 @@ import AuthLayout from "../../components/layout/AuthLayout";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
 import { Heading, Text } from "../../components/ui/Typography";
-import { useAppContext } from "../../context/AppContext";
+import { useAuth } from "../../context/AuthContext";
+import { login, getCurrentUser } from "../../services/authService";
+import { logout } from "../../services/authService";
 
 function Login() {
   const navigate = useNavigate();
-  const { setProfile } = useAppContext();
+
   const [form, setForm] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
-
+  const { setUser } = useAuth();
   const handleChange = (event) => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (event) => {
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setProfile((prev) => ({ ...prev, email: form.email }));
+
+    try {
+      const data = await login({
+        email: form.email,
+        password: form.password,
+      });
+
+      // Save JWT
+      localStorage.setItem("access_token", data.access_token);
+
+      // Optional: save refresh token if your backend returns one
+      if (data.refresh_token) {
+        localStorage.setItem("refresh_token", data.refresh_token);
+      }
+
+      // Store email in your AppContext
+      const user = await getCurrentUser();
+
+      setUser(user);
+
       navigate("/dashboard");
-    }, 800);
+    } catch (error) {
+      console.error(error);
+
+      alert(
+        error.response?.data?.detail ||
+        "Login failed. Please check your credentials."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

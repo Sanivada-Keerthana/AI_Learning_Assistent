@@ -9,7 +9,23 @@ from app.config.settings import get_settings
 from app.database.connection import close_db, connect_db
 from app.middleware.exception_handler import general_exception_handler, validation_exception_handler
 from app.middleware.logging import logger
-from app.routers import auth, dashboard, health, notes, profile, problems, progress, quiz, topics
+from app.routers import (
+    achievements,
+    auth,
+    bookmarks,
+    dashboard,
+    health,
+    notes,
+    profile,
+    problems,
+    progress,
+    quiz,
+    topics,
+    learning_history,
+    recommendation,
+    ai,
+    arrays,
+)
 
 settings = get_settings()
 
@@ -35,7 +51,9 @@ app.add_exception_handler(RequestValidationError, validation_exception_handler)
 app.add_exception_handler(Exception, general_exception_handler)
 
 app.include_router(health.router)
+app.include_router(achievements.router)
 app.include_router(auth.router)
+app.include_router(bookmarks.router)
 app.include_router(profile.router)
 app.include_router(topics.router)
 app.include_router(problems.router)
@@ -43,5 +61,9 @@ app.include_router(quiz.router)
 app.include_router(progress.router)
 app.include_router(notes.router)
 app.include_router(dashboard.router)
+app.include_router(learning_history.router)
+app.include_router(recommendation.router)
+app.include_router(ai.router)
+app.include_router(arrays.router)
 
 logger.info("Adaptive Learning Assistant API initialized")

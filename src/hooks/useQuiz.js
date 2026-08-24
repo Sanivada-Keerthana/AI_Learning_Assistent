@@ -1,38 +1,37 @@
 import { useEffect, useState } from "react";
 import { getQuiz } from "../services/quizService";
 
-export const useQuiz = () => {
+export default function useQuiz(topicId) {
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const refreshQuiz = async () => {
+    try {
+      setLoading(true);
+
+      const data = await getQuiz(topicId);
+
+      setQuestions(data);
+
+      setError(null);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    let isMounted = true;
+    if (topicId) {
+      refreshQuiz();
+    }
+  }, [topicId]);
 
-    const loadQuiz = async () => {
-      try {
-        const data = await getQuiz();
-        if (isMounted) {
-          setQuestions(data);
-          setError(null);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(err);
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadQuiz();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  return { questions, loading, error };
-};
+  return {
+    questions,
+    loading,
+    error,
+    refreshQuiz,
+  };
+}

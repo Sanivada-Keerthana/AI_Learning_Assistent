@@ -58,7 +58,7 @@ const Select = ({
           ))}
         </select>
 
-        <ChevronDown
+        <FiChevronDown
           size={18}
           className="
             pointer-events-none

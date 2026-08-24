@@ -1,10 +1,15 @@
-from fastapi import APIRouter, HTTPException, Depends
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from fastapi import APIRouter, HTTPException, Depends, status
+from fastapi.security import OAuth2PasswordRequestForm
 
-from app.schemas.user import (
-    UserLogin,
-    UserRegister,
-    TokenResponse
+from app.core.dependencies import get_current_user
+
+from app.schemas.auth import (
+    LoginRequest,
+    LogoutRequest,
+    RefreshTokenRequest,
+    RegisterRequest,
+    TokenResponse,
+    UserProfileResponse,
 )
 
 from app.services.auth_service import AuthService
@@ -19,125 +24,208 @@ router = APIRouter(
 auth_service = AuthService()
 
 
-oauth2_scheme = OAuth2PasswordBearer(
-    tokenUrl="/auth/login"
-)
-
-
-# -----------------------
+# ==================================================
 # REGISTER
-# -----------------------
+# ==================================================
 
-@router.post("/register")
+@router.post(
+    "/register",
+    status_code=status.HTTP_201_CREATED
+)
 async def register(
-    user: UserRegister
+    user: RegisterRequest
 ):
-
     try:
 
-        await auth_service.register_user(
+        registered_user = await auth_service.register_user(
             user.model_dump()
         )
 
         return {
-            "message": "User registered successfully"
+            "success": True,
+            "message": "User registered successfully",
+            "user": _to_profile(
+                registered_user
+            ).model_dump(),
         }
 
-    except Exception as e:
+    except ValueError as e:
 
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_409_CONFLICT,
             detail=str(e)
         )
 
 
-# -----------------------
+# ==================================================
 # LOGIN
-# -----------------------
+# ==================================================
+# Used by your React frontend.
+#
+# Request:
+# {
+#     "email": "user@example.com",
+#     "password": "password"
+# }
+# ==================================================
 
 @router.post(
     "/login",
     response_model=TokenResponse
 )
 async def login(
-    form_data: OAuth2PasswordRequestForm = Depends()
+    payload: LoginRequest
 ):
 
     existing_user = await auth_service.authenticate_user(
-    form_data.username,
-    form_data.password
-)
-
+        str(payload.email),
+        payload.password
+    )
 
     if not existing_user:
 
         raise HTTPException(
-            status_code=401,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password"
         )
 
-
-    access_token = auth_service.create_access_token(
-        str(existing_user["_id"])
+    return TokenResponse(
+        **auth_service.issue_tokens(existing_user)
     )
 
 
-    refresh_token = auth_service.create_refresh_token(
-        str(existing_user["_id"])
-    )
+# ==================================================
+# OAUTH2 TOKEN
+# ==================================================
+# Used by Swagger's "Authorize" button.
+#
+# Swagger sends:
+#
+# username=<email>
+# password=<password>
+#
+# as application/x-www-form-urlencoded
+# ==================================================
 
-
-    return {
-        "access_token": access_token,
-        "refresh_token": refresh_token,
-        "token_type": "bearer"
-    }
-
-
-
-# -----------------------
-# GET CURRENT USER
-# -----------------------
-
-async def get_current_user(
-    token: str = Depends(oauth2_scheme)
+@router.post(
+    "/token",
+    response_model=TokenResponse
+)
+async def token(
+    form_data: OAuth2PasswordRequestForm = Depends()
 ):
 
-    payload = auth_service.decode_token(
-        token
+    existing_user = await auth_service.authenticate_user(
+        form_data.username,
+        form_data.password
     )
 
+    if not existing_user:
 
-    user_id = payload.get("sub")
-
-
-    user = await auth_service.get_user(
-        user_id
-    )
-
-
-    if not user:
         raise HTTPException(
-            status_code=404,
-            detail="User not found"
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password"
         )
 
+    return TokenResponse(
+        **auth_service.issue_tokens(existing_user)
+    )
 
-    return user
 
+# ==================================================
+# REFRESH TOKEN
+# ==================================================
 
-
-@router.get("/me")
-async def me(
-    user = Depends(get_current_user)
+@router.post(
+    "/refresh",
+    response_model=TokenResponse
+)
+async def refresh(
+    payload: RefreshTokenRequest
 ):
 
+    try:
+
+        refreshed_tokens = await auth_service.refresh_tokens(
+            payload.refresh_token
+        )
+
+        return TokenResponse(
+            **refreshed_tokens
+        )
+
+    except ValueError as e:
+
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(e)
+        ) from e
+
+
+# ==================================================
+# LOGOUT
+# ==================================================
+
+@router.post("/logout")
+async def logout(
+    payload: LogoutRequest,
+    user: dict = Depends(get_current_user)
+):
+
+    await auth_service.revoke_token(
+        payload.refresh_token
+    )
+
     return {
-
-        "id": str(user["_id"]),
-
-        "name": user["name"],
-
-        "email": user["email"]
-
+        "success": True,
+        "message": "Logged out successfully"
     }
+
+
+# ==================================================
+# CURRENT USER
+# ==================================================
+
+@router.get(
+    "/me",
+    response_model=UserProfileResponse
+)
+async def me(
+    user: dict = Depends(get_current_user)
+) -> UserProfileResponse:
+
+    return _to_profile(user)
+
+
+# ==================================================
+# USER PROFILE CONVERTER
+# ==================================================
+
+def _to_profile(
+    user: dict
+) -> UserProfileResponse:
+
+    return UserProfileResponse(
+        id=str(user.get("_id", "")),
+        name=user["name"],
+        email=user["email"],
+        preferred_language=user.get(
+            "preferred_language"
+        ),
+        preferred_programming_language=user.get(
+            "preferred_programming_language"
+        ),
+        learning_style=user.get(
+            "learning_style"
+        ),
+        difficulty=user.get(
+            "difficulty"
+        ),
+        interests=user.get(
+            "interests",
+            []
+        ),
+        created_at=user.get(
+            "created_at"
+        ),
+    )

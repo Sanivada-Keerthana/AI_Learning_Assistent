@@ -1,8 +1,9 @@
-from typing import Any
+from app.services.content_repository import ContentRepository
 
 
 class ProblemService:
     def __init__(self) -> None:
+        self.repository = ContentRepository()
         self._problems = [
             {
                 "id": "1",
@@ -54,26 +55,22 @@ class ProblemService:
             },
         ]
 
-    def list_problems(self) -> list[dict[str, Any]]:
-        return self._problems
+    async def list_problems(self):
+        return await self.repository.list_problems()
 
-    def get_problem(self, problem_id: str) -> dict[str, Any] | None:
-        return next((problem for problem in self._problems if problem["id"] == problem_id), None)
+    async def get_problem(self, problem_id: str):
+        return await self.repository.find_problem(problem_id)
 
-    def search_problems(self, query: str) -> list[dict[str, Any]]:
-        query = query.lower()
-        return [
-            problem
-            for problem in self._problems
-            if query in problem["title"].lower()
-            or query in problem["statement"].lower()
-            or query in problem["category"].lower()
-        ]
+    async def search_problems(self, query: str):
+        return await self.repository.search_problems(query)
 
-    def filter_problems(self, difficulty: str | None = None, category: str | None = None) -> list[dict[str, Any]]:
-        results = self._problems
+    async def filter_problems(self, difficulty: str | None = None, category: str | None = None):
+        filters = {}
         if difficulty:
-            results = [problem for problem in results if problem["difficulty"].lower() == difficulty.lower()]
+            filters["difficulty"] = {"$regex": f"^{difficulty}$", "$options": "i"}
         if category:
-            results = [problem for problem in results if problem["category"].lower() == category.lower()]
-        return results
+            filters["category"] = {"$regex": f"^{category}$", "$options": "i"}
+        return await self.repository.list_problems(filters)
+
+    async def get_problems_by_topic(self, topic_id: str):
+        return await self.repository.list_problems({"topic_id": topic_id})

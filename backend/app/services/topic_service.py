@@ -1,8 +1,9 @@
-from typing import Any
+from app.services.content_repository import ContentRepository
 
 
 class TopicService:
     def __init__(self) -> None:
+        self.repository = ContentRepository()
         self._topics = [
             {
                 "id": "1",
@@ -36,18 +37,17 @@ class TopicService:
             },
         ]
 
-    def list_topics(self) -> list[dict[str, Any]]:
-        return self._topics
+    async def list_topics(self):
+        return await self.repository.list_topics()
 
-    def get_topic(self, topic_id: str) -> dict[str, Any] | None:
-        return next((topic for topic in self._topics if topic["id"] == topic_id), None)
+    async def get_topic(self, topic_id: str):
+        return await self.repository.find_topic(topic_id)
 
-    def search_topics(self, query: str) -> list[dict[str, Any]]:
-        query = query.lower()
-        return [topic for topic in self._topics if query in topic["title"].lower() or query in topic["description"].lower() or any(query in tag.lower() for tag in topic["tags"])]
+    async def search_topics(self, query: str):
+        return await self.repository.search_topics(query)
 
-    def get_topics_by_category(self, category: str) -> list[dict[str, Any]]:
-        return [topic for topic in self._topics if topic["category"].lower() == category.lower()]
+    async def get_topics_by_category(self, category: str):
+        return await self.repository.list_topics_by_category(category)
 
-    def get_recommended_topics(self) -> list[dict[str, Any]]:
-        return self._topics[:2]
+    async def get_recommended_topics(self):
+        return (await self.repository.list_topics())[:2]

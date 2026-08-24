@@ -15,16 +15,24 @@ class Problem(BaseModel):
 
     id: str
     title: str
+    slug: str
+    topic_id: str
     difficulty: str
     category: str
-    statement: str
+    problem_statement: str
     examples: List[Dict[str, str]]
     constraints: List[str]
-    approach: str
+    hints: List[str]
+    thinking_process: str
     brute_force: str
-    optimal_solution: str
+    optimal_approach: str
     algorithm: str
-    complexity: str
-    visualization_placeholder: str
-    dry_run_placeholder: str
+    time_complexity: str
+    space_complexity: str
+    dry_run: List[str]
+    common_mistakes: List[str]
+    interview_tips: List[str]
+    related_problem_ids: List[str]
+    visualization_data: dict | None = None
     solutions: List[ProblemSolution]
+
